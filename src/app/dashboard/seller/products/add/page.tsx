@@ -1,12 +1,21 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { api } from "@/lib/api";
 
+type Category = { _id: string; name: string };
+
 export default function AddProductPage() {
   const [loading, setLoading] = useState(false);
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    api<Category[]>("/api/products/categories", { auth: false })
+      .then(setCategories)
+      .catch(() => undefined);
+  }, []);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,7 +37,10 @@ export default function AddProductPage() {
       <form onSubmit={onSubmit} className="grid max-w-3xl gap-4 rounded-[24px] border border-line bg-paper-strong p-6">
         <input name="name" required placeholder="Product name" className="h-12 rounded-full border border-line px-4" />
         <select name="category" required className="h-12 rounded-full border border-line px-4">
-          {["Website Templates", "UI Kits", "Source Code", "Graphics", "Illustrations", "E-books", "Presentations"].map((category) => (
+          {(categories.length
+            ? categories.map((category) => category.name)
+            : ["Website Templates", "UI Kits", "Source Code", "Graphics", "Illustrations", "E-books", "Presentations"]
+          ).map((category) => (
             <option key={category}>{category}</option>
           ))}
         </select>

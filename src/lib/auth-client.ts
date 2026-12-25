@@ -7,12 +7,12 @@ export const authClient = createAuthClient({
     jwtClient(),
     inferAdditionalFields({
       user: {
-        role: { type: "string" },
-        status: { type: "string" },
-        phone: { type: "string" },
-        bio: { type: "string" },
-        storeName: { type: "string" },
-        sellerVerified: { type: "boolean" },
+        role: { type: "string", input: false },
+        status: { type: "string", input: false },
+        phone: { type: "string", required: false },
+        bio: { type: "string", required: false },
+        storeName: { type: "string", input: false },
+        sellerVerified: { type: "boolean", input: false },
       },
     }),
   ],

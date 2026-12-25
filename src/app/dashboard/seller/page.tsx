@@ -19,9 +19,12 @@ type SellerStats = {
 
 export default function SellerDashboardPage() {
   const [stats, setStats] = useState<SellerStats | null>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    api<SellerStats>("/api/dashboard/seller").then(setStats);
+    api<SellerStats>("/api/dashboard/seller")
+      .then(setStats)
+      .catch((err) => setError(err instanceof Error ? err.message : "Could not load statistics."));
   }, []);
 
   const chart = stats?.monthly.map((item) => ({
@@ -32,7 +35,9 @@ export default function SellerDashboardPage() {
 
   return (
     <DashboardShell role="seller" title="Overview">
-      {!stats ? (
+      {error ? (
+        <p className="text-copper">{error}</p>
+      ) : !stats ? (
         <p className="text-muted">Loading statistics...</p>
       ) : (
         <div className="space-y-8">

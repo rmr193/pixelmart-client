@@ -40,6 +40,7 @@ export default function ProductDetailsPage() {
 
   async function submitReview(event: FormEvent) {
     event.preventDefault();
+    if (!product) return;
     try {
       await api("/api/reviews", {
         method: "POST",
@@ -95,8 +96,8 @@ export default function ProductDetailsPage() {
         <div className="mt-8 flex flex-wrap gap-3">
           <button
             onClick={() => {
-              if (!requireLogin(`/products/${product._id}`)) return;
               addToCart(product._id);
+              if (!requireLogin(`/products/${product._id}`)) return;
               toast.success("Added to cart.");
             }}
             className="h-12 rounded-full border border-line px-5"
@@ -105,8 +106,8 @@ export default function ProductDetailsPage() {
           </button>
           <button
             onClick={() => {
-              if (!requireLogin(`/checkout?product=${product._id}`)) return;
               addToCart(product._id);
+              if (!requireLogin("/checkout")) return;
               router.push("/checkout");
             }}
             className="h-12 rounded-full bg-copper px-5 text-white"

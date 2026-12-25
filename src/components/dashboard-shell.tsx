@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { Menu, X } from "lucide-react";
+import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { AuthGuard } from "./auth-guard";
 
@@ -46,28 +48,39 @@ export function DashboardShell({
   const router = useRouter();
   const { data: session } = authClient.useSession();
   const user = session?.user;
+  const [open, setOpen] = useState(false);
+
+  const nav = (
+    <nav className="mt-8 space-y-2">
+      {menus[role].map(([label, href]) => (
+        <Link
+          key={href}
+          href={href}
+          onClick={() => setOpen(false)}
+          className={`block rounded-2xl px-4 py-3 text-sm ${pathname === href ? "bg-copper" : "hover:bg-white/10"}`}
+        >
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
 
   return (
     <AuthGuard roles={role === "buyer" ? ["buyer", "seller", "admin"] : [role]}>
       <div className="min-h-screen bg-paper lg:grid lg:grid-cols-[260px_1fr]">
         <aside className="border-b border-line bg-forest p-6 text-paper-strong lg:border-b-0 lg:border-r">
-          <Link href="/" className="display text-3xl">
-            PixelMart
-          </Link>
-          <nav className="mt-8 space-y-2">
-            {menus[role].map(([label, href]) => (
-              <Link
-                key={href}
-                href={href}
-                className={`block rounded-2xl px-4 py-3 text-sm ${pathname === href ? "bg-copper" : "hover:bg-white/10"}`}
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
+          <div className="flex items-center justify-between">
+            <Link href="/" className="display text-3xl">
+              PixelMart
+            </Link>
+            <button className="lg:hidden" onClick={() => setOpen((value) => !value)} aria-label="Toggle dashboard menu">
+              {open ? <X /> : <Menu />}
+            </button>
+          </div>
+          <div className={`${open ? "block" : "hidden"} lg:block`}>{nav}</div>
         </aside>
         <div>
-          <header className="flex items-center justify-between border-b border-line px-6 py-5">
+          <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line px-6 py-5">
             <div>
               <p className="text-sm uppercase tracking-[0.18em] text-copper">{role} dashboard</p>
               <h1 className="display text-3xl">{title}</h1>

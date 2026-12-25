@@ -20,14 +20,19 @@ type AdminStats = {
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState<AdminStats | null>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    api<AdminStats>("/api/dashboard/admin").then(setStats);
+    api<AdminStats>("/api/dashboard/admin")
+      .then(setStats)
+      .catch((err) => setError(err instanceof Error ? err.message : "Could not load statistics."));
   }, []);
 
   return (
     <DashboardShell role="admin" title="Overview">
-      {!stats ? (
+      {error ? (
+        <p className="text-copper">{error}</p>
+      ) : !stats ? (
         <p className="text-muted">Loading statistics...</p>
       ) : (
         <div className="space-y-8">

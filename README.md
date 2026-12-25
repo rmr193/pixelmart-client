@@ -18,8 +18,8 @@ Add the deployed client URL here after hosting.
 ## Environment Variables
 
 ```bash
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-NEXT_PUBLIC_API_URL=http://localhost:5000
+NEXT_PUBLIC_APP_URL=http://localhost:3001
+NEXT_PUBLIC_API_URL=http://localhost:5050
 ```
 
 ## NPM Packages

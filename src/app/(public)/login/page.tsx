@@ -30,10 +30,13 @@ function LoginForm() {
   }
 
   async function google() {
-    await authClient.signIn.social({
+    const { error } = await authClient.signIn.social({
       provider: "google",
       callbackURL: params.get("callbackUrl") || "/",
     });
+    if (error) {
+      toast.error(error.message || "Google login is not configured yet.");
+    }
   }
 
   return (

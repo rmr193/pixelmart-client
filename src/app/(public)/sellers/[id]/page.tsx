@@ -12,14 +12,18 @@ export default function SellerProfilePage() {
     seller: { name: string; image?: string; bio?: string; storeName?: string; sellerVerified?: boolean };
     products: Product[];
   } | null>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     api<{
       seller: { name: string; image?: string; bio?: string; storeName?: string; sellerVerified?: boolean };
       products: Product[];
-    }>(`/api/users/sellers/${id}`, { auth: false }).then(setData);
+    }>(`/api/users/sellers/${id}`, { auth: false })
+      .then(setData)
+      .catch((err) => setError(err instanceof Error ? err.message : "Seller not found."));
   }, [id]);
 
+  if (error) return <p className="py-20 text-center text-copper">{error}</p>;
   if (!data) return <p className="py-20 text-center text-muted">Loading seller...</p>;
 
   return (
@@ -34,9 +38,13 @@ export default function SellerProfilePage() {
         </div>
       </div>
       <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {data.products.map((product) => (
-          <ProductCard key={product._id} product={product} />
-        ))}
+        {data.products.length ? (
+          data.products.map((product) => (
+            <ProductCard key={product._id} product={product} />
+          ))
+        ) : (
+          <p className="text-muted">This seller has no published products yet.</p>
+        )}
       </div>
     </div>
   );

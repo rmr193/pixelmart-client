@@ -41,7 +41,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10 px-4 py-5 text-center text-sm text-[#d7e3dc]">
-        © {new Date().getFullYear()} PixelMart. All rights reserved.
+        © 2026 PixelMart. All rights reserved.
       </div>
     </footer>
   );

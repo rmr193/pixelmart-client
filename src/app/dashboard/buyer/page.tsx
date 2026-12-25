@@ -15,14 +15,19 @@ type BuyerStats = {
 
 export default function BuyerDashboardPage() {
   const [stats, setStats] = useState<BuyerStats | null>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    api<BuyerStats>("/api/dashboard/buyer").then(setStats);
+    api<BuyerStats>("/api/dashboard/buyer")
+      .then(setStats)
+      .catch((err) => setError(err instanceof Error ? err.message : "Could not load statistics."));
   }, []);
 
   return (
     <DashboardShell role="buyer" title="Overview">
-      {!stats ? (
+      {error ? (
+        <p className="text-copper">{error}</p>
+      ) : !stats ? (
         <p className="text-muted">Loading statistics...</p>
       ) : (
         <div className="space-y-8">

@@ -7,7 +7,7 @@ import { SearchBar } from "@/components/search-bar";
 import { api } from "@/lib/api";
 import type { Paginated, Product } from "@/lib/types";
 
-const categories = [
+const fallbackCategories = [
   "Website Templates",
   "UI Kits",
   "Source Code",
@@ -22,13 +22,25 @@ function ExploreContent() {
   const router = useRouter();
   const [data, setData] = useState<Paginated<Product> | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [categories, setCategories] = useState(fallbackCategories);
 
   const query = useMemo(() => params.toString(), [params]);
 
   useEffect(() => {
+    api<Array<{ name: string }>>("/api/products/categories", { auth: false })
+      .then((items) => {
+        if (items.length) setCategories(items.map((item) => item.name));
+      })
+      .catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
     setLoading(true);
+    setError("");
     api<Paginated<Product>>(`/api/products?${query}`, { auth: false })
       .then(setData)
+      .catch((err) => setError(err instanceof Error ? err.message : "Could not load products."))
       .finally(() => setLoading(false));
   }, [query]);
 
@@ -79,6 +91,8 @@ function ExploreContent() {
 
       {loading ? (
         <p className="py-16 text-center text-muted">Loading products...</p>
+      ) : error ? (
+        <p className="py-16 text-center text-copper">{error}</p>
       ) : !data?.items.length ? (
         <div className="mt-10 rounded-[28px] border border-dashed border-line p-12 text-center">
           <h2 className="display text-3xl">No products match this search</h2>

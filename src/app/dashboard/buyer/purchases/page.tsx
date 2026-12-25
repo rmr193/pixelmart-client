@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { DashboardShell } from "@/components/dashboard-shell";
-import { api, formatPrice } from "@/lib/api";
+import { api, downloadProduct, formatPrice } from "@/lib/api";
 
 type Order = {
   _id: string;
@@ -12,13 +14,16 @@ type Order = {
   total: number;
   paymentStatus: string;
   orderStatus: string;
+  transactionId?: string;
 };
 
 export default function BuyerPurchasesPage() {
   const [orders, setOrders] = useState<Order[]>([]);
 
   useEffect(() => {
-    api<Order[]>("/api/orders/mine").then(setOrders);
+    api<Order[]>("/api/orders/mine").then(setOrders).catch((error) => {
+      toast.error(error instanceof Error ? error.message : "Could not load purchases.");
+    });
   }, []);
 
   return (
@@ -27,7 +32,7 @@ export default function BuyerPurchasesPage() {
         <table className="min-w-full text-left text-sm">
           <thead>
             <tr className="border-b border-line">
-              {["Order ID", "Date", "Products", "Total", "Payment", "Status", "Download"].map((heading) => (
+              {["Order ID", "Date", "Products", "Total", "Payment", "Status", "Details", "Download"].map((heading) => (
                 <th key={heading} className="px-4 py-3">{heading}</th>
               ))}
             </tr>
@@ -42,11 +47,26 @@ export default function BuyerPurchasesPage() {
                 <td className="px-4 py-3">{order.paymentStatus}</td>
                 <td className="px-4 py-3">{order.orderStatus}</td>
                 <td className="px-4 py-3">
+                  <Link href={`/dashboard/buyer/purchases/${order._id}`} className="text-copper">
+                    View
+                  </Link>
+                </td>
+                <td className="px-4 py-3">
                   {order.paymentStatus === "paid"
                     ? order.items.map((item) => (
-                        <a key={item.productId} href={`${process.env.NEXT_PUBLIC_API_URL}/api/downloads/${item.productId}`} className="mr-2 text-copper">
+                        <button
+                          key={item.productId}
+                          className="mr-2 text-copper"
+                          onClick={async () => {
+                            try {
+                              await downloadProduct(item.productId, `${item.name}.txt`);
+                            } catch (error) {
+                              toast.error(error instanceof Error ? error.message : "Download failed.");
+                            }
+                          }}
+                        >
                           {item.name}
-                        </a>
+                        </button>
                       ))
                     : "—"}
                 </td>

@@ -22,7 +22,7 @@ export default function ComparePage() {
             <p className="mt-3 text-sm">Category: {product.category}</p>
             <p className="text-sm">Price: {formatPrice(product.discountPrice || product.price)}</p>
             <p className="text-sm">File type: {product.fileType}</p>
-            <p className="text-sm">Rating: {product.rating}</p>
+            <p className="text-sm">Rating: {Number(product.rating ?? 0).toFixed(1)}</p>
           </article>
         ))}
       </div>

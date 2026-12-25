@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { api } from "@/lib/api";
+import { api, assetUrl } from "@/lib/api";
 
 type Profile = {
   name: string;
@@ -15,9 +15,12 @@ type Profile = {
 
 export function ProfileForm() {
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    api<Profile>("/api/users/me").then(setProfile);
+    api<Profile>("/api/users/me")
+      .then(setProfile)
+      .catch((err) => setError(err instanceof Error ? err.message : "Could not load profile."));
   }, []);
 
   async function onSubmit(event: FormEvent) {
@@ -35,15 +38,22 @@ export function ProfileForm() {
       });
       setProfile(updated);
       toast.success("Profile updated.");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not update profile.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not update profile.");
     }
   }
 
+  if (error) return <p className="text-copper">{error}</p>;
   if (!profile) return <p className="text-muted">Loading profile...</p>;
 
   return (
     <form onSubmit={onSubmit} className="max-w-xl space-y-4 rounded-[24px] border border-line bg-paper-strong p-6">
+      {profile.image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={assetUrl(profile.image)} alt={profile.name} className="h-20 w-20 rounded-full object-cover" />
+      ) : (
+        <div className="grid h-20 w-20 place-items-center rounded-full bg-forest-soft text-sm">No photo</div>
+      )}
       <input className="h-12 w-full rounded-full border border-line px-4" value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} />
       <input className="h-12 w-full rounded-full border border-line px-4" value={profile.email} disabled />
       <input className="h-12 w-full rounded-full border border-line px-4" value={profile.image ?? ""} onChange={(e) => setProfile({ ...profile, image: e.target.value })} placeholder="Profile image URL" />

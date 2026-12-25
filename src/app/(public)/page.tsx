@@ -22,6 +22,7 @@ export default function HomePage() {
   const [creators, setCreators] = useState<Creator[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     Promise.all([
@@ -38,6 +39,7 @@ export default function HomePage() {
         setCreators(creatorItems);
         setReviews(reviewItems);
       })
+      .catch((err) => setError(err instanceof Error ? err.message : "Could not load the marketplace."))
       .finally(() => setLoading(false));
   }, []);
 
@@ -85,6 +87,8 @@ export default function HomePage() {
 
       {loading ? (
         <p className="px-4 py-10 text-center text-muted">Loading marketplace...</p>
+      ) : error ? (
+        <p className="px-4 py-10 text-center text-copper">{error}</p>
       ) : (
         <>
           <Section title="Featured Products" items={featured} />
